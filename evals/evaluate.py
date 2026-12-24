@@ -3,10 +3,11 @@ import re
 import sys
 from collections import defaultdict
 
-from crag_graph import CITATION, NOT_FOUND, app
+from src.graph.crag_graph import CITATION, NOT_FOUND, app
+from src.utils.config import config
 
-ROWS_PATH = "eval/questions.jsonl"
-RESULTS_PATH = "eval/results_step3.jsonl"
+ROWS_PATH = config["eval"]["questions_path"]
+RESULTS_PATH = config["eval"]["results_path"]
 VERDICTS = ["CORRECT", "AMBIGUOUS", "INCORRECT"]
 PREFIX = "Partly covered by the recipes:"
 
