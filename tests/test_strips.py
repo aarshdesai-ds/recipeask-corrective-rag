@@ -1,7 +1,13 @@
 """Offline tests for cutting sources into strips, and for the strip and citation helpers."""
 from langchain_core.documents import Document
 
-from recipeask.chunking.chunker import MAX_STRIP_CHARS, MAX_STRIPS, decompose_to_sentences, make_strips, split_long
+from recipeask.chunking.chunker import (
+    MAX_STRIP_CHARS,
+    MAX_STRIPS,
+    decompose_to_sentences,
+    make_strips,
+    split_long,
+)
 from recipeask.retrieval.web_search import web_ids
 from recipeask.utils.helpers import CITATION, format_strips, number_strips, sources_footer
 

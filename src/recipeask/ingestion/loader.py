@@ -1,6 +1,9 @@
 import os
+
 from langchain_core.documents import Document
+
 from recipeask.utils.config import config
+
 
 def parse_front_matter(text):
     metadata = {}

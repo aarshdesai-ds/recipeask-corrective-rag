@@ -1,5 +1,6 @@
 import re
 from typing import List
+
 from recipeask.utils.config import config
 
 MAX_STRIPS = config["chunking"]["max_strips"]

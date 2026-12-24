@@ -1,7 +1,9 @@
 from langchain_chroma import Chroma
 from langchain_openai import OpenAIEmbeddings
+
 from recipeask.ingestion.loader import load_recipes
 from recipeask.utils.config import config
+
 
 def build_store():
     docs = load_recipes()

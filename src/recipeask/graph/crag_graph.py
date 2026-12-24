@@ -1,14 +1,27 @@
-from typing import TypedDict, List, Literal
-from langchain_core.documents import Document
-from dotenv import load_dotenv
-from langgraph.graph import StateGraph, START, END
-from recipeask.utils.config import config
-from recipeask.retrieval.retriever import store, retriever
-from recipeask.retrieval.web_search import tavily_tool, web_ids
-from recipeask.llm.llm_client import llm, grading_chain, rewrite_chain, refine_chain, answer_chain
-from recipeask.chunking.chunker import make_strips, split_long, decompose_to_sentences, MAX_STRIPS, MAX_STRIP_CHARS
-from recipeask.utils.helpers import CITATION, format_docs, format_strips, number_strips, sources_footer
+from typing import List, Literal, TypedDict
 
+from dotenv import load_dotenv
+from langchain_core.documents import Document
+from langgraph.graph import END, START, StateGraph
+
+from recipeask.chunking.chunker import (
+    MAX_STRIP_CHARS,
+    MAX_STRIPS,
+    decompose_to_sentences,
+    make_strips,
+    split_long,
+)
+from recipeask.llm.llm_client import answer_chain, grading_chain, llm, refine_chain, rewrite_chain
+from recipeask.retrieval.retriever import retriever, store
+from recipeask.retrieval.web_search import tavily_tool, web_ids
+from recipeask.utils.config import config
+from recipeask.utils.helpers import (
+    CITATION,
+    format_docs,
+    format_strips,
+    number_strips,
+    sources_footer,
+)
 
 load_dotenv()
 
@@ -16,7 +29,7 @@ UPPER = config["grading"]["upper"]
 LOWER = config["grading"]["lower"]
 NOT_FOUND = "That isn't in the recipe library."
 
-    
+
 class GraphState(TypedDict):
     question: str
     docs: List[Document]
@@ -39,7 +52,7 @@ def verdict_for(scores) -> Literal['CORRECT', 'INCORRECT', 'AMBIGUOUS']:
     if any(score > UPPER for score in scores):
         return "CORRECT"
     elif all(score < LOWER for score in scores):
-        return "INCORRECT" 
+        return "INCORRECT"
     return "AMBIGUOUS"
 
 def grade(state: GraphState):
@@ -72,7 +85,7 @@ def generate(state: GraphState):
 
 def not_found(state: GraphState):
     return {"answer": NOT_FOUND}
-    
+
 def route_after_grade(state:GraphState) -> Literal['refine', "rewrite"]:
     if state['verdict'] == "CORRECT":
         return "refine"
@@ -121,7 +134,7 @@ def pick_sources(state: GraphState):
 
 
 def refine(state: GraphState):
-    
+
     sources = pick_sources(state)
     strips = make_strips(sources)
     if not strips:

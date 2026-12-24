@@ -1,6 +1,7 @@
 from dotenv import load_dotenv
-from recipeask.vectordb.vector_store import load_store
+
 from recipeask.utils.config import config
+from recipeask.vectordb.vector_store import load_store
 
 load_dotenv()
 

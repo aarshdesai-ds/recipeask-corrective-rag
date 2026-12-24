@@ -1,6 +1,8 @@
 import string
-from langchain_tavily import TavilySearch
+
 from dotenv import load_dotenv
+from langchain_tavily import TavilySearch
+
 from recipeask.utils.config import config
 
 load_dotenv()

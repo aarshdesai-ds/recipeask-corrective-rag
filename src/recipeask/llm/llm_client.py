@@ -1,7 +1,13 @@
+from dotenv import load_dotenv
 from langchain_openai import ChatOpenAI
 from pydantic import BaseModel, Field
-from dotenv import load_dotenv
-from recipeask.prompts.prompt_templates import answer_prompt, grading_prompt, rewrite_prompt, refine_prompt
+
+from recipeask.prompts.prompt_templates import (
+    answer_prompt,
+    grading_prompt,
+    refine_prompt,
+    rewrite_prompt,
+)
 from recipeask.utils.config import config
 
 load_dotenv()
