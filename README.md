@@ -230,6 +230,11 @@ recipe-ask/
 │   │   └── helpers.py      # Citation pattern and formatting helpers
 │   └── graph/crag_graph.py # State, nodes, routers and the graph, with free checks and test modes
 │
+├── tests/                  # Offline pytest tests: python -m pytest -m "not llm"
+│   ├── test_grading.py     # verdict_for, covered_note, routers, pick_sources
+│   ├── test_strips.py      # make_strips, split_long, web ids, citation and footer helpers
+│   ├── test_loader.py      # Front matter and the 30 recipe files
+│   └── test_evaluate.py    # The evaluation's citation and row checks
 ├── evals/
 │   └── evaluate.py         # Runs the labelled questions and scores verdicts and citations in code
 │
@@ -275,6 +280,12 @@ python -m recipeask.ingestion.ingest
 
 ```bash
 python -m recipeask.graph.crag_graph
+```
+
+The same kind of checks also run as pytest tests, offline and free:
+
+```bash
+python -m pytest -m "not llm"
 ```
 
 5. Run the full graph on three example questions (about 21 `gpt-4o-mini` calls and 2 web searches):
