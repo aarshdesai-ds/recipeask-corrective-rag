@@ -94,7 +94,7 @@ style: quick
 servings: 2
 ```
 
-`ingest.py` stores each file whole as one document, with a header line at the top of its text: "Thai Veggie Noodles (vegan, 20 min, quick); allergens: peanuts, soy, gluten". There is no splitter, because recipes are short and a split would separate an ingredient list from its dish. The ids are the recipe ids, so re-running the ingest replaces documents instead of duplicating them.
+`src/ingestion/ingest.py` stores each file whole as one document, with a header line at the top of its text: "Thai Veggie Noodles (vegan, 20 min, quick); allergens: peanuts, soy, gluten". There is no splitter, because recipes are short and a split would separate an ingredient list from its dish. The ids are the recipe ids, so re-running the ingest replaces documents instead of duplicating them.
 
 **A data fix before step 1.** The allergens were at first only in the document's metadata. The grader and the answer only ever see the text, so "Which allergens are in the pesto gnocchi?" could not have been answered from the library, and would have looked like a retrieval failure. The allergens were added to the header line. If it isn't in the text, the graph can't see it.
 
@@ -120,7 +120,7 @@ The grader scores each retrieved recipe, and `verdict_for` turns the four scores
 
 ### The question set
 
-`eval/questions.jsonl` has 17 labelled questions:
+`eval_data/questions.jsonl` has 17 labelled questions:
 
 | Group | Rows | Expected verdict |
 |---|---|---|
@@ -128,7 +128,7 @@ The grader scores each retrieved recipe, and `verdict_for` turns the four scores
 | general | 7 | INCORRECT: no recipe answers any part of it |
 | half | 4 | AMBIGUOUS: a recipe answers part of it |
 
-`evaluate.py` scores each answer in code: the verdict, that every citation points to a recipe the grader kept, the right recipe id, and the "Partly covered" prefix.
+`evals/evaluate.py` scores each answer in code: the verdict, that every citation points to a recipe the grader kept, the right recipe id, and the "Partly covered" prefix.
 
 ### Results
 
@@ -207,16 +207,32 @@ recipe-ask/
 │
 ├── README.md
 ├── requirements.txt
+├── config.yaml             # Models, store, retrieval k, grading thresholds, strip limits, eval paths
 ├── .env                    # Not committed: OPENAI_API_KEY and TAVILY_API_KEY (and LangSmith keys, if used)
 │
 ├── data/
 │   └── recipes/            # 30 synthetic recipes with front matter
 │
-├── ingest.py               # Recipes → Chroma (kb_db/), one document per recipe, allergens in the text
-├── crag_graph.py           # State, prompts, all nodes, routers and the graph, with free checks and test modes
-├── evaluate.py             # Runs the labelled questions and scores verdicts and citations in code
+├── src/
+│   ├── ingestion/
+│   │   ├── ingest.py       # Builds the store, with free checks: python -m src.ingestion.ingest
+│   │   └── loader.py       # Reads the recipes and their front matter, allergens in the text
+│   ├── vectordb/vector_store.py    # Recipes → Chroma (kb_db/), one document per recipe
+│   ├── retrieval/
+│   │   ├── retriever.py    # The Chroma retriever
+│   │   └── web_search.py   # The Tavily web search and web ids
+│   ├── chunking/chunker.py # Cuts sources into strips for the refine step
+│   ├── prompts/prompt_templates.py # Answer, grading, rewrite and refine prompts
+│   ├── llm/llm_client.py   # The model, the output schemas and the chains
+│   ├── utils/
+│   │   ├── config.py       # Reads config.yaml
+│   │   └── helpers.py      # Citation pattern and formatting helpers
+│   └── graph/crag_graph.py # State, nodes, routers and the graph, with free checks and test modes
 │
-└── eval/
+├── evals/
+│   └── evaluate.py         # Runs the labelled questions and scores verdicts and citations in code
+│
+└── eval_data/
     ├── questions.jsonl          # 17 labelled questions (library, general, half)
     ├── results_step2.jsonl      # Step 2 run: 17 of 17 verdicts
     ├── results_step3.jsonl      # Step 3 run: 16 of 17 verdicts, 11 of 11 web-cited
@@ -243,34 +259,34 @@ venv\Scripts\activate
 python -m pip install -r requirements.txt
 ```
 
-2. Create a `.env` file with your `OPENAI_API_KEY` and `TAVILY_API_KEY`.
+2. Create a `.env` file with your `OPENAI_API_KEY` and `TAVILY_API_KEY`. Settings such as the model, `k` and the grading thresholds are in `config.yaml`. Run every command from the project root.
 
 3. Build the recipe store (one embedding call):
 
 ```bash
-python ingest.py
+python -m src.ingestion.ingest
 ```
 
 4. Run the free checks (no model calls):
 
 ```bash
-python crag_graph.py
+python -m src.graph.crag_graph
 ```
 
 5. Run the full graph on three example questions (about 21 `gpt-4o-mini` calls and 2 web searches):
 
 ```bash
-python crag_graph.py step3
+python -m src.graph.crag_graph step3
 ```
 
 6. Run the evaluation (about 120 model calls and 11 web searches), or one group of questions:
 
 ```bash
-python evaluate.py run
+python -m evals.evaluate run
 ```
 
 ```bash
-python evaluate.py run half
+python -m evals.evaluate run half
 ```
 
 ---

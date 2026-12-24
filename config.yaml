@@ -1,0 +1,34 @@
+# RecipeAsk settings, read by src/utils/config.py.
+# Paths are relative to the project root. Run every command from the project root.
+
+llm:
+  model: gpt-4o-mini
+  temperature: 0
+
+embeddings:
+  model: text-embedding-3-small
+
+vectordb:
+  collection_name: recipes
+  persist_directory: kb_db
+
+data:
+  recipes_folder: data/recipes
+
+retrieval:
+  k: 4
+
+web_search:
+  max_results: 3
+
+grading:
+  upper: 0.7
+  lower: 0.3
+
+chunking:
+  max_strips: 40
+  max_strip_chars: 300
+
+eval:
+  questions_path: eval_data/questions.jsonl
+  results_path: eval_data/results_step3.jsonl
