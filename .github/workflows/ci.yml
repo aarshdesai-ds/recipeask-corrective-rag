@@ -12,8 +12,8 @@ jobs:
     runs-on: ubuntu-latest
     env:
       # Fake keys: the code creates the OpenAI and Tavily clients when imported, but the offline tests never call them.
-      OPENAI_API_KEY: sk-ci-placeholder-not-a-real-key
-      TAVILY_API_KEY: tvly-ci-placeholder-not-a-real-key
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      TAVILY_API_KEY: ${{ secrets.TAVILY_API_KEY }}
     steps:
       - uses: actions/checkout@v4
 
