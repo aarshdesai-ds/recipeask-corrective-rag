@@ -1,5 +1,5 @@
 from dotenv import load_dotenv
-from src.vectordb.vector_store import build_store, load_store
+from recipeask.vectordb.vector_store import build_store, load_store
 
 load_dotenv()
 

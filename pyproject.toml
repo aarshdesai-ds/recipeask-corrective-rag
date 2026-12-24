@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "recipeask"
+version = "0.1.0"
+description = "A corrective RAG recipe assistant built with LangChain and LangGraph, with web search fallback"
+readme = "README.md"
+requires-python = ">=3.10"
+# The packages the code imports. requirements.txt keeps the exact versions of everything installed.
+dependencies = [
+    "langchain-chroma",
+    "langchain-core",
+    "langchain-openai",
+    "langchain-tavily",
+    "langgraph",
+    "pydantic",
+    "python-dotenv",
+    "pyyaml",
+    "chromadb",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest",
+    "ruff",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "llm: calls the OpenAI or Tavily API (needs API keys, costs money). Skip with: pytest -m \"not llm\"",
+]

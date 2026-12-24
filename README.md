@@ -94,7 +94,7 @@ style: quick
 servings: 2
 ```
 
-`src/ingestion/ingest.py` stores each file whole as one document, with a header line at the top of its text: "Thai Veggie Noodles (vegan, 20 min, quick); allergens: peanuts, soy, gluten". There is no splitter, because recipes are short and a split would separate an ingredient list from its dish. The ids are the recipe ids, so re-running the ingest replaces documents instead of duplicating them.
+`src/recipeask/ingestion/ingest.py` stores each file whole as one document, with a header line at the top of its text: "Thai Veggie Noodles (vegan, 20 min, quick); allergens: peanuts, soy, gluten". There is no splitter, because recipes are short and a split would separate an ingredient list from its dish. The ids are the recipe ids, so re-running the ingest replaces documents instead of duplicating them.
 
 **A data fix before step 1.** The allergens were at first only in the document's metadata. The grader and the answer only ever see the text, so "Which allergens are in the pesto gnocchi?" could not have been answered from the library, and would have looked like a retrieval failure. The allergens were added to the header line. If it isn't in the text, the graph can't see it.
 
@@ -206,16 +206,17 @@ The pattern follows standard Corrective RAG (score each chunk, verdict by thresh
 recipe-ask/
 │
 ├── README.md
-├── requirements.txt
+├── requirements.txt        # Exact versions of every installed package
+├── pyproject.toml          # Package settings: name, dependencies, pytest and ruff config
 ├── config.yaml             # Models, store, retrieval k, grading thresholds, strip limits, eval paths
 ├── .env                    # Not committed: OPENAI_API_KEY and TAVILY_API_KEY (and LangSmith keys, if used)
 │
 ├── data/
 │   └── recipes/            # 30 synthetic recipes with front matter
 │
-├── src/
+├── src/recipeask/          # The installable package: import recipeask
 │   ├── ingestion/
-│   │   ├── ingest.py       # Builds the store, with free checks: python -m src.ingestion.ingest
+│   │   ├── ingest.py       # Builds the store, with free checks: python -m recipeask.ingestion.ingest
 │   │   └── loader.py       # Reads the recipes and their front matter, allergens in the text
 │   ├── vectordb/vector_store.py    # Recipes → Chroma (kb_db/), one document per recipe
 │   ├── retrieval/
@@ -257,26 +258,29 @@ venv\Scripts\activate
 
 ```bash
 python -m pip install -r requirements.txt
+python -m pip install -e ".[dev]"
 ```
+
+The first line installs the exact versions this project was built with. The second installs the project itself as the `recipeask` package, plus the developer tools (`pytest`, `ruff`). The `-e` means your edits take effect without reinstalling.
 
 2. Create a `.env` file with your `OPENAI_API_KEY` and `TAVILY_API_KEY`. Settings such as the model, `k` and the grading thresholds are in `config.yaml`. Run every command from the project root.
 
 3. Build the recipe store (one embedding call):
 
 ```bash
-python -m src.ingestion.ingest
+python -m recipeask.ingestion.ingest
 ```
 
 4. Run the free checks (no model calls):
 
 ```bash
-python -m src.graph.crag_graph
+python -m recipeask.graph.crag_graph
 ```
 
 5. Run the full graph on three example questions (about 21 `gpt-4o-mini` calls and 2 web searches):
 
 ```bash
-python -m src.graph.crag_graph step3
+python -m recipeask.graph.crag_graph step3
 ```
 
 6. Run the evaluation (about 120 model calls and 11 web searches), or one group of questions:

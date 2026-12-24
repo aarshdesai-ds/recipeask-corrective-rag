@@ -2,12 +2,12 @@ from typing import TypedDict, List, Literal
 from langchain_core.documents import Document
 from dotenv import load_dotenv
 from langgraph.graph import StateGraph, START, END
-from src.utils.config import config
-from src.retrieval.retriever import store, retriever
-from src.retrieval.web_search import tavily_tool, web_ids
-from src.llm.llm_client import llm, grading_chain, rewrite_chain, refine_chain, answer_chain
-from src.chunking.chunker import make_strips, split_long, decompose_to_sentences, MAX_STRIPS, MAX_STRIP_CHARS
-from src.utils.helpers import CITATION, format_docs, format_strips, number_strips, sources_footer
+from recipeask.utils.config import config
+from recipeask.retrieval.retriever import store, retriever
+from recipeask.retrieval.web_search import tavily_tool, web_ids
+from recipeask.llm.llm_client import llm, grading_chain, rewrite_chain, refine_chain, answer_chain
+from recipeask.chunking.chunker import make_strips, split_long, decompose_to_sentences, MAX_STRIPS, MAX_STRIP_CHARS
+from recipeask.utils.helpers import CITATION, format_docs, format_strips, number_strips, sources_footer
 
 
 load_dotenv()

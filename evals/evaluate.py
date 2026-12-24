@@ -3,8 +3,8 @@ import re
 import sys
 from collections import defaultdict
 
-from src.graph.crag_graph import CITATION, NOT_FOUND, app
-from src.utils.config import config
+from recipeask.graph.crag_graph import CITATION, NOT_FOUND, app
+from recipeask.utils.config import config
 
 ROWS_PATH = config["eval"]["questions_path"]
 RESULTS_PATH = config["eval"]["results_path"]
