@@ -1,4 +1,5 @@
 """Offline tests for cutting sources into strips, and for the strip and citation helpers."""
+
 from langchain_core.documents import Document
 
 from recipeask.chunking.chunker import (
@@ -68,7 +69,10 @@ def test_web_ids():
 
 
 def test_citation_pattern_ignores_numbers():
-    assert CITATION.findall("300 g [palak_paneer]. See [2] and [web_a].") == ["palak_paneer", "web_a"]
+    assert CITATION.findall("300 g [palak_paneer]. See [2] and [web_a].") == [
+        "palak_paneer",
+        "web_a",
+    ]
 
 
 def test_number_strips():

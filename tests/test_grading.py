@@ -1,4 +1,5 @@
 """Offline tests for grading, routing and source selection. No model or web calls."""
+
 import pytest
 from langchain_core.documents import Document
 
@@ -30,16 +31,24 @@ def test_verdict_for(scores, verdict):
 
 
 def test_covered_note_uses_the_best_recipe_not_the_first():
-    scores = [("beef_chilli", 0.0, "unrelated"), ("red_lentil_soup", 0.5, "freezes well, not how long")]
+    scores = [
+        ("beef_chilli", 0.0, "unrelated"),
+        ("red_lentil_soup", 0.5, "freezes well, not how long"),
+    ]
     assert covered_note(scores) == "Recipe red_lentil_soup: freezes well, not how long"
 
 
 @pytest.mark.parametrize("score", [0.0, 0.3])
 def test_covered_note_nothing_above_lower(score):
-    assert covered_note([("duck_with_orange", score, "unrelated to turkey")]) == "No recipe covers it."
+    assert (
+        covered_note([("duck_with_orange", score, "unrelated to turkey")]) == "No recipe covers it."
+    )
 
 
-@pytest.mark.parametrize(("verdict", "route"), [("CORRECT", "refine"), ("AMBIGUOUS", "rewrite"), ("INCORRECT", "rewrite")])
+@pytest.mark.parametrize(
+    ("verdict", "route"),
+    [("CORRECT", "refine"), ("AMBIGUOUS", "rewrite"), ("INCORRECT", "rewrite")],
+)
 def test_route_after_grade(verdict, route):
     assert route_after_grade({"verdict": verdict}) == route
 
@@ -55,7 +64,9 @@ def test_not_found_answer():
 
 
 RECIPE = Document(page_content="Red Lentil Soup", metadata={"id": "red_lentil_soup"})
-PAGE = Document(page_content="TITLE: Freezing soup", metadata={"id": "web_a", "url": "https://example.com"})
+PAGE = Document(
+    page_content="TITLE: Freezing soup", metadata={"id": "web_a", "url": "https://example.com"}
+)
 
 
 def test_pick_sources_correct_uses_only_recipes():

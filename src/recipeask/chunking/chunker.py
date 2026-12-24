@@ -6,10 +6,12 @@ from recipeask.utils.config import config
 MAX_STRIPS = config["chunking"]["max_strips"]
 MAX_STRIP_CHARS = config["chunking"]["max_strip_chars"]
 
+
 def decompose_to_sentences(text: str) -> List[str]:
     text = re.sub(r"\s+", " ", text).strip()
     sentences = re.split(r"(?<=[.!?])\s+", text)
     return [s.strip() for s in sentences if len(s.strip()) > 10]
+
 
 def split_long(text, limit=MAX_STRIP_CHARS):
     if len(text) <= limit:
@@ -24,6 +26,7 @@ def split_long(text, limit=MAX_STRIP_CHARS):
     if current:
         pieces.append(current)
     return pieces
+
 
 def make_strips(docs):
     strips = []

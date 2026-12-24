@@ -1,9 +1,13 @@
 """Offline tests for reading the recipe files. No embedding calls."""
+
 from recipeask.ingestion.loader import load_recipes, parse_front_matter
 
 
 def test_parse_front_matter():
-    assert parse_front_matter("---\nid: x\ntags: a, b\n---\nbody text") == ({"id": "x", "tags": "a, b"}, "body text")
+    assert parse_front_matter("---\nid: x\ntags: a, b\n---\nbody text") == (
+        {"id": "x", "tags": "a, b"},
+        "body text",
+    )
 
 
 def test_parse_front_matter_without_header():
